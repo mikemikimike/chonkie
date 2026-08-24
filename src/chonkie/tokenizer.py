@@ -277,6 +277,8 @@ class WordTokenizer(Tokenizer):
             List of tokens
 
         """
+        if not text:
+            return []
         return text.split(" ")
 
     def encode(self, text: str) -> Sequence[int]:

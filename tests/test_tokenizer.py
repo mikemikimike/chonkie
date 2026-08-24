@@ -330,6 +330,13 @@ def test_word_tokenizer_encode_decode(word_tokenizer: WordTokenizer, sample_text
     assert decoded.strip() == sample_text.strip()
 
 
+def test_word_tokenizer_empty_text(word_tokenizer: WordTokenizer) -> None:
+    """Empty text should contain no word tokens."""
+    assert word_tokenizer.tokenize("") == []
+    assert word_tokenizer.encode("") == []
+    assert word_tokenizer.count_tokens("") == 0
+
+
 def test_word_tokenizer_batch_encode_decode(
     word_tokenizer: WordTokenizer,
     sample_text_list: list[str],
