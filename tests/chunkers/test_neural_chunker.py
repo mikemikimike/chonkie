@@ -150,6 +150,18 @@ class TestNeuralChunkerInternalMethods:
         expected = ["test text"]
         assert splits == expected
 
+    def test_get_splits_merges_short_boundary_chunks(self):
+        """Predicted boundaries must not produce short chunks."""
+        neural_chunker = NeuralChunker.__new__(NeuralChunker)
+        neural_chunker.min_characters_per_chunk = 10
+        text = "x" * 30
+        response = [{"start": 0, "end": 3}, {"start": 20, "end": 25}]
+
+        splits = neural_chunker._get_splits(response, text)
+
+        assert "".join(splits) == text
+        assert all(len(split) >= 10 for split in splits)
+
     def test_merge_close_spans_basic(self, neural_chunker):
         """Test _merge_close_spans method."""
         # Set min_characters_per_chunk for testing

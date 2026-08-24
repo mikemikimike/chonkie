@@ -164,6 +164,21 @@ class NeuralChunker(BaseChunker):
             current_index = sample["end"]
         if current_index < len(text):
             splits.append(text[current_index:])
+
+        # Predicted boundaries can leave short leading or trailing chunks.
+        # Merge short pieces with their neighbour so the configured minimum
+        # applies to returned chunks (unless the whole input is shorter).
+        if len(text) >= self.min_characters_per_chunk:
+            merged: list[str] = []
+            for split in splits:
+                if merged and len(merged[-1]) < self.min_characters_per_chunk:
+                    merged[-1] += split
+                else:
+                    merged.append(split)
+            if len(merged) > 1 and len(merged[-1]) < self.min_characters_per_chunk:
+                trailing = merged.pop()
+                merged[-1] += trailing
+            splits = merged
         return splits
 
     def _merge_close_spans(self, response: list[dict[str, Any]]) -> list[dict[str, Any]]:
