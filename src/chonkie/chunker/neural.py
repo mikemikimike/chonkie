@@ -176,8 +176,8 @@ class NeuralChunker(BaseChunker):
                 else:
                     merged.append(split)
             if len(merged) > 1 and len(merged[-1]) < self.min_characters_per_chunk:
-                trailing = merged.pop()
-                merged[-1] += trailing
+                merged[-2] = merged[-2] + merged[-1]
+                merged.pop()
             splits = merged
         return splits
 
